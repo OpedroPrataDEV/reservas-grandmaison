@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reservas Grand Maison</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Plano: azul-noite suave com detalhes dourados, cantos bem redondos, fonte arredondada (Nunito).
+   Layout: coluna única no celular; no desktop, escolhas e calendário à esquerda, consulta e lista à direita. */
+:root{
+  --navy:#12264a;
+  --navy-2:#1d4073;
+  --brass:#c9a35b;
+  --brass-soft:#f3e6c6;
+  --paper:#f2f5fb;
+  --card:#ffffff;
+  --ink:#1b2742;
+  --muted:#667189;
+  --line:#e3e8f2;
+  --free:#1f9d57;
+  --taken:#e04848;
+  --past:#cfd5e1;
+  --display:"Nunito","Segoe UI",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-2) 100%);color:#fff;border-radius:0 0 32px 32px;box-shadow:0 10px 28px rgba(18,38,74,.2)}
+.top-in{max-width:1120px;margin:0 auto;padding:18px 20px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.emblem{flex:none}
+.wm{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.w1{font-size:12px;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:var(--brass-soft)}
+.w2{font-size:30px;font-weight:900;letter-spacing:.01em;margin:3px 0 4px}
+.w3{font-size:12px;font-weight:800;letter-spacing:.36em;text-transform:uppercase;color:var(--brass)}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#e3e9f7;padding:8px 14px;background:rgba(255,255,255,.1);border-radius:999px}
+.status i{width:10px;height:10px;border-radius:50%;background:#9aa4bd;display:block}
+.status[data-s="on"] i{background:#4fd18b}
+.status[data-s="off"] i{background:#ff8a8a}
+@media (max-width:480px){.w2{font-size:23px}.w1,.w3{letter-spacing:.2em}}
+</style>
+<header class="top">
+  <div class="top-in">
+    <div class="logo" role="img" aria-label="Edifício Grand Maison, Cabo Frio">
+      <svg class="emblem" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="#ffffff" fill-opacity=".1" stroke="#c9a35b" stroke-width="2.4"/>
+        <g fill="none" stroke="#f3e6c6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 47V22a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v25"/>
+          <path d="M15 47h34"/>
+          <path d="M27.5 47v-6a4.5 4.5 0 0 1 9 0v6"/>
+        </g>
+        <g fill="#f3e6c6"><circle cx="26.5" cy="26" r="2"/><circle cx="37.5" cy="26" r="2"/><circle cx="26.5" cy="33" r="2"/><circle cx="37.5" cy="33" r="2"/></g>
+      </svg>
+      <div class="wm"><span class="w1">Edifício</span><span class="w2">Grand Maison</span><span class="w3">Cabo Frio</span></div>
+    </div>
+    <div class="status" id="status" data-s="wait" role="status"><i></i><span id="status-t">Conectando…</span></div>
+  </div>
+</header>
+
+<style>
+.wrap{max-width:1120px;margin:0 auto;padding:24px 20px 56px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:flex;flex-direction:column;gap:24px;min-width:0}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:26px;padding:22px;box-shadow:0 6px 22px rgba(27,39,66,.07)}
+.panel h2{margin:0 0 4px;font-size:24px;font-weight:900;line-height:1.15;text-wrap:balance}
+.panel .sub{margin:0 0 16px;color:var(--muted);font-size:15px}
+.step{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#7a5a1c;background:var(--brass-soft);border-radius:999px;padding:3px 12px;margin-bottom:8px}
+.banner{background:#fff4de;color:#6a4a0d;border-radius:18px;padding:14px 16px;font-size:14px;font-weight:600}
+.banner[hidden]{display:none}
+</style>
+<main class="wrap">
+  <div class="col">
+    <div class="banner" id="banner" hidden></div>
+
+    <style>
+.spaces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:420px){.spaces{grid-template-columns:minmax(0,1fr)}}
+.space{text-align:left;background:var(--paper);border:2px solid transparent;border-radius:22px;padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .15s,background .15s,transform .12s}
+.space:hover{border-color:var(--brass);transform:translateY(-1px)}
+.space[aria-pressed="true"]{background:var(--navy);color:#fff}
+.space .ico{flex:none;width:46px;height:46px;border-radius:16px;background:#fff;color:var(--navy);display:grid;place-items:center}
+.space[aria-pressed="true"] .ico{background:rgba(255,255,255,.14);color:var(--brass-soft)}
+.space .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.space b{font-size:16px;font-weight:800;line-height:1.15}
+.space span.rg{font-size:12.5px;color:var(--muted);font-weight:600}
+.space[aria-pressed="true"] span.rg{color:var(--brass-soft)}
+.monthrow{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.monthrow label{font-size:14px;font-weight:700;color:var(--muted)}
+.monthrow select{flex:1;min-width:180px;padding:12px 16px;border:2px solid var(--line);border-radius:999px;background:#fff;font-weight:800}
+</style>
+    <section class="panel" aria-labelledby="h-esc">
+      <span class="step">1 · Escolha</span>
+      <h2 id="h-esc">Qual espaço e qual mês?</h2>
+      <p class="sub">Toque no espaço e escolha o mês para abrir o calendário.</p>
+      <div class="spaces" id="spaces"></div>
+      <div class="monthrow">
+        <label for="month-sel">Mês</label>
+        <select id="month-sel"></select>
+      </div>
+    </section>
+
+    <style>
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.cal-head h2{margin:0}
+.nav{display:flex;gap:8px}
+.nav button{width:42px;height:42px;border-radius:50%;border:0;background:var(--paper);color:var(--navy);cursor:pointer;display:grid;place-items:center}
+.nav button:hover:not(:disabled){background:var(--brass-soft)}
+.nav button:disabled{opacity:.35;cursor:default}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.dot.f{background:var(--free)}.dot.t{background:var(--taken)}.dot.p{background:var(--past)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 2px}
+.dow{text-align:center;font-size:12px;font-weight:800;color:var(--muted);padding:4px 0}
+.day{border:0;background:none;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;border-radius:18px;min-height:64px}
+.day:hover .c{transform:scale(1.08)}
+.day[disabled]{cursor:default}
+.day[disabled]:hover .c{transform:none}
+.day.empty{visibility:hidden}
+.c{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;transition:transform .12s;font-variant-numeric:tabular-nums}
+.day.free .c{background:var(--free)}
+.day.taken .c{background:var(--taken)}
+.day.past .c{background:var(--past);color:#fff;font-weight:700}
+.day.today .c{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--navy)}
+.lbl{font-size:11px;font-weight:700;color:var(--muted);line-height:1.1;min-height:12px;font-variant-numeric:tabular-nums}
+.day.taken .lbl{color:var(--taken)}
+@media (max-width:420px){.c{width:37px;height:37px;font-size:15px}.day{min-height:58px}}
+</style>
+    <section class="panel" aria-labelledby="h-cal">
+      <span class="step">2 · Calendário</span>
+      <div class="cal-head">
+        <h2 id="h-cal">—</h2>
+        <div class="nav">
+          <button type="button" id="prev" aria-label="Mês anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="next" aria-label="Próximo mês"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+      <p class="legend">
+        <span><i class="dot f"></i>Livre, toque para reservar</span>
+        <span><i class="dot t"></i>Reservado (aparece o apartamento)</span>
+        <span><i class="dot p"></i>Data passada</span>
+      </p>
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+
+  <div class="col">
+    <style>
+.apto-in{display:flex;gap:8px}
+.apto-in input{flex:1;min-width:0;padding:12px 18px;border:2px solid var(--line);border-radius:999px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+.uso{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.uso li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--paper);font-size:14px}
+.uso li b{font-weight:800}
+.chip{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
+.chip.ok{background:#d9f3e4;color:#116b3a}
+.chip.fee{background:#fde4c6;color:#85470a}
+.mine{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.mine li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.hint{color:var(--muted);font-size:14px;font-weight:600;margin:12px 0 0}
+</style>
+    <section class="panel" aria-labelledby="h-apto">
+      <span class="step">Consulta</span>
+      <h2 id="h-apto">Situação do apartamento</h2>
+      <p class="sub">Digite o número para ver o que ainda é gratuito e as reservas feitas.</p>
+      <div class="apto-in">
+        <input id="apto-q" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Apto" aria-label="Número do apartamento">
+      </div>
+      <div id="apto-out"></div>
+    </section>
+
+    <style>
+.next{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.next li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 12px;background:var(--paper);border-radius:18px;font-size:15px;font-weight:700}
+.next .d{font-weight:900;font-size:22px;line-height:1;min-width:52px;text-align:center;font-variant-numeric:tabular-nums;background:#fff;border-radius:14px;padding:6px 4px}
+.next .d small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.next li.vazio{display:block;background:none;font-weight:600;color:var(--muted)}
+</style>
+    <section class="panel" aria-labelledby="h-next">
+      <span class="step">Portaria</span>
+      <h2 id="h-next">Próximas reservas</h2>
+      <p class="sub" id="next-sub">—</p>
+      <ul class="next" id="next-list"></ul>
+    </section>
+  </div>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(14,26,51,.58);display:grid;place-items:center;padding:16px;z-index:20}
+.ov[hidden]{display:none}
+.modal{background:#fff;border-radius:28px;width:min(440px,100%);max-height:calc(100% - 8px);overflow:auto;padding:24px;box-shadow:0 20px 50px rgba(14,26,51,.3)}
+.modal h3{margin:0 0 2px;font-size:26px;font-weight:900;line-height:1.1}
+.modal .when{margin:0 0 16px;color:var(--muted);font-weight:700}
+.modal label{display:block;font-size:14px;font-weight:800;margin:12px 0 6px}
+.modal input{width:100%;padding:12px 16px;border:2px solid var(--line);border-radius:16px;font-size:17px;font-weight:700}
+.note{margin:16px 0 0;padding:12px 14px;border-radius:16px;font-size:14px;font-weight:700}
+.note.ok{background:#dcf4e6;color:#10613a}
+.note.fee{background:#fde7cd;color:#7a4106}
+.note.err{background:#fde0e0;color:#8f1f1f}
+.note.info{background:var(--paper);color:var(--ink)}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;background:var(--navy);color:#fff}
+.btn.ghost{background:var(--paper);color:var(--ink)}
+.btn.danger{background:var(--taken)}
+.btn:disabled{opacity:.5;cursor:default}
+</style>
+<div class="ov" id="ov" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <h3 id="m-title"></h3>
+    <p class="when" id="m-when"></p>
+    <div id="m-book">
+      <label for="m-apto">Número do apartamento</label>
+      <input id="m-apto" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Ex.: 502">
+      <label for="m-nome">Nome do morador (opcional)</label>
+      <input id="m-nome" autocomplete="off" maxlength="60" placeholder="Para a portaria identificar">
+    </div>
+    <div id="m-taken" hidden>
+      <label for="m-cancel-apto">Para cancelar, digite o número do apartamento</label>
+      <input id="m-cancel-apto" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="Apto">
+      <label for="m-cancel-code">Ou, se for da portaria, o código da portaria</label>
+      <input id="m-cancel-code" type="password" autocomplete="off" maxlength="40" placeholder="Código da portaria">
+    </div>
+    <div class="note info" id="m-note" hidden></div>
+    <div class="acts">
+      <button type="button" class="btn ghost" id="m-close">Fechar</button>
+      <button type="button" class="btn danger" id="m-cancel" hidden>Cancelar reserva</button>
+      <button type="button" class="btn" id="m-ok">Confirmar reserva</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* ===== Ligação com o Supabase: troque pelos dados do seu projeto ===== */
+  var CONFIG = {
+    SUPABASE_URL: 'https://zcskhtivydoekqkggndf.supabase.co',
+    SUPABASE_ANON_KEY: 'sb_publishable_nfngMIMicoiInEWyeb8H7g_94NahHWg'
+  };
+
+  /* ===== Regras do condomínio (altere aqui se mudarem) ===== */
+  var CATS = {
+    salao:  {nome:'Salão de Festas',  periodo:'ano', taxa:270},
+    gourmet:{nome:'Espaço Gourmet',   periodo:'mes', taxa:70},
+    churras:{nome:'Churrasqueira',    periodo:'mes', taxa:70}
+  };
+  var ESPACOS = [
+    {id:'salao',          nome:'Salão de Festas',          cat:'salao',   regra:'1 grátis por ano · extra R$ 270'},
+    {id:'gourmet',        nome:'Espaço Gourmet',           cat:'gourmet', regra:'1 grátis por mês · extra R$ 70'},
+    {id:'churras-frente', nome:'Churrasqueira da Frente',  cat:'churras', regra:'1 grátis por mês · extra R$ 70'},
+    {id:'churras-tras',   nome:'Churrasqueira de Trás',    cat:'churras', regra:'1 grátis por mês · extra R$ 70'}
+  ];
+  var ICONS = {
+    salao:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8a6 6 0 0 1 6 6c0 3.6-3 6.4-6 8-3-1.6-6-4.4-6-8a6 6 0 0 1 6-6z"/><path d="M10.6 19.4h2.8l-1.4-2.6z"/><path d="M12 19.4c0 1 1.2 1.2 1.2 2.4"/></svg>',
+    gourmet:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 14.5a4 4 0 1 1 1.3-7.8 4.2 4.2 0 0 1 6.4 0 4 4 0 1 1 1.3 7.8z"/><path d="M7.5 14.5V19a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5v-4.5"/><path d="M7.5 17.5h9"/></svg>',
+    churras:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8c.9 2.8 4.2 4.2 4.2 8.2a4.2 4.2 0 0 1-8.4 0c0-1.7.8-2.8 1.8-3.8.2 1 .6 1.7 1.3 2.1.2-2.2.2-4.4 1.1-6.5z"/><path d="M5 17.5h14"/><path d="M8 17.5l-1.2 3.7M16 17.5l1.2 3.7"/></svg>'
+  };
+  var MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  var MESES_C = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var DIAS = ['dom','seg','ter','qua','qui','sex','sáb'];
+  var APTO_RE = /^\d{2,4}$/;
+
+  var $ = function(id){return document.getElementById(id)};
+  var hot = window.claude && window.claude.hot;
+  var dbState = 'wait';
+  var today = new Date();
+  var state = {
+    space: 'gourmet',
+    y: today.getFullYear(),
+    m: today.getMonth(),
+    apto: '',
+    reservas: new Map()
+  };
+  var modal = {mode:null, date:null};
+
+  /* ===== utilidades ===== */
+  function pad(n){return n < 10 ? '0' + n : '' + n}
+  function iso(y, m, d){return y + '-' + pad(m + 1) + '-' + pad(d)}
+  var TODAY = iso(today.getFullYear(), today.getMonth(), today.getDate());
+  function espaco(id){return ESPACOS.filter(function(e){return e.id === id})[0]}
+  function catOf(id){var e = espaco(id); return e ? e.cat : null}
+  function brl(n){return 'R$ ' + n.toFixed(2).replace('.', ',')}
+  function fmtData(s){
+    var p = s.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]);
+    return DIAS[dt.getDay()] + ', ' + (+p[2]) + ' de ' + MESES[+p[1] - 1].toLowerCase() + ' de ' + p[0];
+  }
+  function ordinal(n){return n + 'ª'}
+  function periodoKey(cat, dateIso){return CATS[cat].periodo === 'ano' ? dateIso.slice(0, 4) : dateIso.slice(0, 7)}
+
+  /* Quantas reservas o apartamento já tem na mesma categoria e no mesmo mês/ano da data. */
+  function usoDoApto(apto, cat, dateIso){
+    var key = periodoKey(cat, dateIso), n = 0;
+    state.reservas.forEach(function(r){
+      if(r.apto === apto && catOf(r.espaco) === cat && periodoKey(cat, r.data) === key) n++;
+    });
+    return n;
+  }
+  /* Taxa da próxima reserva: a primeira do período é gratuita. */
+  function calcula(apto, spaceId, dateIso){
+    var cat = catOf(spaceId), uso = usoDoApto(apto, cat, dateIso);
+    return {cat:cat, uso:uso, ordem:uso + 1, taxa: uso === 0 ? 0 : CATS[cat].taxa};
+  }
+  window.__gmCalcula = calcula; // apenas para conferência
+  window.__gmState = state;
+
+  function setStatus(s, t){
+    var el = $('status'); el.setAttribute('data-s', s); $('status-t').textContent = t; dbState = s;
+  }
+  function banner(msg){
+    var b = $('banner');
+    if(msg){b.textContent = msg; b.hidden = false} else {b.hidden = true}
+  }
+
+  /* ===== desenho ===== */
+  function renderSpaces(){
+    var box = $('spaces'); box.textContent = '';
+    ESPACOS.forEach(function(e){
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'space';
+      b.setAttribute('aria-pressed', e.id === state.space ? 'true' : 'false');
+      var ic = document.createElement('span'); ic.className = 'ico'; ic.innerHTML = ICONS[e.cat];
+      var tx = document.createElement('span'); tx.className = 'tx';
+      var t = document.createElement('b'); t.textContent = e.nome;
+      tx.appendChild(t);
+      b.appendChild(ic); b.appendChild(tx);
+      b.addEventListener('click', function(){state.space = e.id; renderAll()});
+      box.appendChild(b);
+    });
+  }
+  function renderMonthSelect(){
+    var sel = $('month-sel'); sel.textContent = '';
+    for(var i = 0; i < 12; i++){
+      var y = today.getFullYear(), m = today.getMonth() + i;
+      y += Math.floor(m / 12); m = m % 12;
+      var o = document.createElement('option');
+      o.value = y + '-' + m; o.textContent = MESES[m] + ' de ' + y;
+      sel.appendChild(o);
+    }
+    syncMonthSelect();
+  }
+  function syncMonthSelect(){
+    var sel = $('month-sel'), v = state.y + '-' + state.m, ok = false;
+    for(var i = 0; i < sel.options.length; i++) if(sel.options[i].value === v) ok = true;
+    if(ok) sel.value = v;
+    var first = today.getFullYear() * 12 + today.getMonth();
+    var cur = state.y * 12 + state.m;
+    $('prev').disabled = cur <= first;
+    $('next').disabled = cur >= first + 11;
+  }
+  function renderCalendar(){
+    var e = espaco(state.space);
+    $('h-cal').textContent = e.nome + ' · ' + MESES[state.m] + ' ' + state.y;
+    var grid = $('grid'); grid.textContent = '';
+    for(var i = 0; i < 7; i++){
+      var h = document.createElement('div'); h.className = 'dow'; h.textContent = DIAS[i].slice(0, 1).toUpperCase(); h.setAttribute('aria-hidden', 'true'); grid.appendChild(h);
+    }
+    var first = new Date(state.y, state.m, 1).getDay();
+    var ndays = new Date(state.y, state.m + 1, 0).getDate();
+    for(var k = 0; k < first; k++){
+      var em = document.createElement('div'); em.className = 'day empty'; grid.appendChild(em);
+    }
+    for(var d = 1; d <= ndays; d++){
+      var ds = iso(state.y, state.m, d);
+      var r = state.reservas.get(state.space + '_' + ds);
+      var past = ds < TODAY;
+      var b = document.createElement('button');
+      b.type = 'button';
+      var cls = 'day ' + (r ? 'taken' : (past ? 'past' : 'free'));
+      if(ds === TODAY) cls += ' today';
+      b.className = cls;
+      var c = document.createElement('span'); c.className = 'c'; c.textContent = d;
+      var l = document.createElement('span'); l.className = 'lbl';
+      l.textContent = r ? 'apto ' + r.apto : '';
+      b.appendChild(c); b.appendChild(l);
+      var rotulo = fmtData(ds) + ', ' + (r ? 'reservado pelo apartamento ' + r.apto : (past ? 'data passada' : 'livre'));
+      b.setAttribute('aria-label', rotulo);
+      if(past && !r){b.disabled = true}
+      else {(function(dsx){b.addEventListener('click', function(){openModal(dsx)})})(ds)}
+      grid.appendChild(b);
+    }
+    syncMonthSelect();
+  }
+  function renderNext(){
+    var e = espaco(state.space);
+    $('next-sub').textContent = e.nome + ', a partir de hoje';
+    var list = [];
+    state.reservas.forEach(function(r){if(r.espaco === state.space && r.data >= TODAY) list.push(r)});
+    list.sort(function(a, b){return a.data < b.data ? -1 : 1});
+    var ul = $('next-list'); ul.textContent = '';
+    if(!list.length){
+      var li = document.createElement('li'); li.className = 'vazio';
+      li.textContent = 'Nenhuma reserva futura para este espaço.'; ul.appendChild(li); return;
+    }
+    list.slice(0, 10).forEach(function(r){
+      var p = r.data.split('-');
+      var li = document.createElement('li');
+      var d = document.createElement('div'); d.className = 'd';
+      d.textContent = +p[2];
+      var sm = document.createElement('small'); sm.textContent = MESES_C[+p[1] - 1] + ' ' + p[0].slice(2); d.appendChild(sm);
+      var who = document.createElement('div');
+      who.textContent = 'Apto ' + r.apto + (r.nome ? ' · ' + r.nome : '');
+      var chip = document.createElement('span');
+      if(r.taxa > 0){chip.className = 'chip fee'; chip.textContent = 'Cobrar ' + brl(r.taxa)}
+      else {chip.className = 'chip ok'; chip.textContent = 'Sem custo'}
+      li.appendChild(d); li.appendChild(who); li.appendChild(chip);
+      ul.appendChild(li);
+    });
+  }
+  function renderApto(){
+    var out = $('apto-out'); out.textContent = '';
+    var q = state.apto;
+    if(!q) return;
+    if(!APTO_RE.test(q)){
+      var p0 = document.createElement('p'); p0.className = 'hint'; p0.textContent = 'Digite o número com 2 a 4 dígitos.'; out.appendChild(p0); return;
+    }
+    var ref = iso(state.y, state.m, 1);
+    var ul = document.createElement('ul'); ul.className = 'uso';
+    [['salao', 'Salão de Festas · ano ' + state.y],
+     ['gourmet', 'Espaço Gourmet · ' + MESES[state.m].toLowerCase()],
+     ['churras', 'Churrasqueira · ' + MESES[state.m].toLowerCase()]].forEach(function(row){
+      var u = usoDoApto(q, row[0], ref);
+      var li = document.createElement('li');
+      var a = document.createElement('b'); a.textContent = row[1];
+      var chip = document.createElement('span');
+      if(u === 0){chip.className = 'chip ok'; chip.textContent = 'Grátis disponível'}
+      else {chip.className = 'chip fee'; chip.textContent = u + ' usada · próxima ' + brl(CATS[row[0]].taxa)}
+      li.appendChild(a); li.appendChild(chip); ul.appendChild(li);
+    });
+    out.appendChild(ul);
+    var mine = [];
+    state.reservas.forEach(function(r){if(r.apto === q && r.data >= TODAY) mine.push(r)});
+    mine.sort(function(a, b){return a.data < b.data ? -1 : 1});
+    var h = document.createElement('p'); h.className = 'hint';
+    h.textContent = mine.length ? 'Reservas futuras do apto ' + q + ':' : 'O apto ' + q + ' não tem reservas futuras.';
+    out.appendChild(h);
+    if(mine.length){
+      var ml = document.createElement('ul'); ml.className = 'mine';
+      mine.forEach(function(r){
+        var li = document.createElement('li');
+        var a = document.createElement('span'); a.textContent = fmtData(r.data).replace(/^[^,]+, /, '');
+        var b = document.createElement('span'); b.textContent = espaco(r.espaco).nome + (r.taxa > 0 ? ' · ' + brl(r.taxa) : '');
+        li.appendChild(a); li.appendChild(b); ml.appendChild(li);
+      });
+      out.appendChild(ml);
+    }
+  }
+  function renderAll(){
+    renderSpaces(); renderCalendar(); renderNext(); renderApto();
+  }
+
+  /* ===== janela de reserva / cancelamento ===== */
+  function showNote(kind, msg){
+    var n = $('m-note'); n.className = 'note ' + kind; n.textContent = msg; n.hidden = !msg;
+  }
+  function openModal(dateIso){
+    var r = state.reservas.get(state.space + '_' + dateIso);
+    var e = espaco(state.space);
+    modal.date = dateIso;
+    $('m-title').textContent = e.nome;
+    $('m-when').textContent = fmtData(dateIso);
+    $('m-ok').disabled = false; $('m-cancel').disabled = false;
+    if(r){
+      modal.mode = 'taken';
+      $('m-book').hidden = true; $('m-taken').hidden = false;
+      $('m-ok').hidden = true;
+      var canCancel = dateIso >= TODAY;
+      $('m-cancel').hidden = !canCancel;
+      $('m-taken').hidden = !canCancel;
+      $('m-cancel-apto').value = ''; $('m-cancel-code').value = '';
+      showNote('info', 'Reservado pelo apto ' + r.apto + (r.nome ? ' (' + r.nome + ')' : '') + (r.taxa > 0 ? '. Taxa de ' + brl(r.taxa) + '.' : '. Sem taxa.'));
+    } else {
+      modal.mode = 'book';
+      $('m-book').hidden = false; $('m-taken').hidden = true;
+      $('m-ok').hidden = false; $('m-cancel').hidden = true;
+      $('m-apto').value = state.apto || '';
+      $('m-nome').value = '';
+      updateBookNote();
+    }
+    $('ov').hidden = false;
+    setTimeout(function(){
+      var f = modal.mode === 'book' ? $('m-apto') : $('m-cancel-apto');
+      if(!f.closest('[hidden]')) f.focus();
+    }, 30);
+  }
+  function closeModal(){$('ov').hidden = true; modal.mode = null}
+  function updateBookNote(){
+    var apto = $('m-apto').value.trim();
+    if(!APTO_RE.test(apto)){showNote('info', 'Informe o número do apartamento para ver se há taxa.'); return null}
+    var c = calcula(apto, state.space, modal.date);
+    var per = CATS[c.cat].periodo === 'ano' ? 'do ano' : 'do mês';
+    if(c.taxa === 0) showNote('ok', 'Sem custo: é a 1ª reserva ' + per + ' do apto ' + apto + '.');
+    else showNote('fee', 'Taxa de ' + brl(c.taxa) + ' a pagar na portaria: é a ' + ordinal(c.ordem) + ' reserva ' + per + ' do apto ' + apto + '.');
+    return c;
+  }
+  function errMsg(err){
+    var code = err && err.code;
+    var map = {
+      data_ocupada: 'Esta data acabou de ser reservada por outra pessoa. Escolha outra.',
+      apto_invalido: 'Digite o número do apartamento com 2 a 4 dígitos.',
+      data_passada: 'Essa data já passou.',
+      data_longe: 'Só é possível reservar com até 13 meses de antecedência.',
+      sem_permissao: 'O número digitado não confere com o apartamento da reserva.',
+      nao_encontrada: 'Essa reserva não existe mais. A tela será atualizada.'
+    };
+    if(map[code]) return map[code];
+    return 'Não foi possível salvar agora. Verifique a conexão e tente de novo.';
+  }
+  async function confirmar(){
+    if(!READY){showNote('err', 'O site ainda não está ligado ao banco de dados.'); return}
+    var apto = $('m-apto').value.trim();
+    if(!APTO_RE.test(apto)){showNote('err', 'Digite o número do apartamento com 2 a 4 dígitos.'); return}
+    var date = modal.date, sp = state.space;
+    if(date < TODAY){showNote('err', 'Essa data já passou.'); return}
+    $('m-ok').disabled = true;
+    try{
+      var res = await api('rpc/reservar', {method: 'POST', body: JSON.stringify({
+        p_espaco: sp, p_data: date, p_apto: apto, p_nome: $('m-nome').value.trim()
+      })});
+      var r = Array.isArray(res) ? res[0] : res;
+      var taxa = r && r.taxa ? +r.taxa : 0;
+      state.apto = apto; $('apto-q').value = apto; saveLocal();
+      await carregar();
+      $('m-book').hidden = true; $('m-ok').hidden = true;
+      showNote(taxa > 0 ? 'fee' : 'ok', 'Reserva confirmada para o apto ' + apto + '. ' + (taxa > 0 ? 'Taxa de ' + brl(taxa) + ' a pagar na portaria.' : 'Sem custo.'));
+    }catch(err){
+      showNote('err', errMsg(err)); $('m-ok').disabled = false;
+      if(err && err.code === 'data_ocupada') carregar();
+    }
+  }
+  async function cancelar(){
+    if(!READY){showNote('err', 'O site ainda não está ligado ao banco de dados.'); return}
+    var apto = $('m-cancel-apto').value.trim(), code = $('m-cancel-code').value.trim();
+    if(!apto && !code){showNote('err', 'Digite o número do apartamento ou o código da portaria.'); return}
+    $('m-cancel').disabled = true;
+    try{
+      await api('rpc/cancelar', {method: 'POST', body: JSON.stringify({
+        p_espaco: state.space, p_data: modal.date, p_apto: apto, p_codigo: code || null
+      })});
+      await carregar();
+      closeModal();
+    }catch(err){
+      showNote('err', errMsg(err)); $('m-cancel').disabled = false;
+      if(err && err.code === 'nao_encontrada') carregar();
+    }
+  }
+
+  /* ===== persistência local (só conveniência do aparelho) ===== */
+  function saveLocal(){try{localStorage.setItem('gm-apto', state.apto)}catch(e){}}
+  function loadLocal(){try{return localStorage.getItem('gm-apto') || ''}catch(e){return ''}}
+
+  /* ===== ligação com o banco (Supabase) ===== */
+  var KEY = CONFIG.SUPABASE_ANON_KEY;
+  var READY = CONFIG.SUPABASE_URL.indexOf('COLE_AQUI') < 0 && KEY.indexOf('COLE_AQUI') < 0;
+  async function api(path, opts){
+    var headers = {'apikey': KEY, 'Content-Type': 'application/json'};
+    if(KEY.indexOf('eyJ') === 0) headers['Authorization'] = 'Bearer ' + KEY;
+    var res = await fetch(CONFIG.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/' + path, Object.assign({headers: headers}, opts || {}));
+    var txt = await res.text(), body = null;
+    try{body = txt ? JSON.parse(txt) : null}catch(e){}
+    if(!res.ok){
+      var e = new Error((body && body.message) || res.statusText);
+      e.code = body && body.message;
+      throw e;
+    }
+    return body;
+  }
+  async function carregar(){
+    try{
+      var rows = [], off = 0, page;
+      do{
+        page = await api('reservas?select=espaco,data,apto,nome,taxa&data=gte.' + today.getFullYear() + '-01-01&order=data.asc&limit=1000&offset=' + off);
+        rows = rows.concat(page); off += 1000;
+      }while(page.length === 1000);
+      var map = new Map();
+      rows.forEach(function(x){
+        if(x && x.apto && espaco(x.espaco)){x.taxa = +x.taxa; map.set(x.espaco + '_' + x.data, x)}
+      });
+      state.reservas = map;
+      setStatus('on', 'Ao vivo'); banner('');
+      renderCalendar(); renderNext(); renderApto();
+    }catch(e){
+      setStatus('off', 'Sem conexão');
+      banner('Não foi possível carregar as reservas agora. As datas exibidas podem estar desatualizadas.');
+    }
+  }
+  function connect(){
+    if(!READY){
+      setStatus('off', 'Sem banco');
+      banner('Falta ligar o site ao Supabase: preencha SUPABASE_URL e SUPABASE_ANON_KEY no início do script.');
+      return;
+    }
+    carregar();
+    setInterval(function(){if(document.visibilityState === 'visible') carregar()}, 20000);
+    document.addEventListener('visibilitychange', function(){if(document.visibilityState === 'visible') carregar()});
+  }
+
+  /* ===== eventos ===== */
+  function bind(){
+    $('month-sel').addEventListener('change', function(){
+      var p = this.value.split('-'); state.y = +p[0]; state.m = +p[1]; renderAll();
+    });
+    $('prev').addEventListener('click', function(){
+      state.m--; if(state.m < 0){state.m = 11; state.y--} renderAll();
+    });
+    $('next').addEventListener('click', function(){
+      state.m++; if(state.m > 11){state.m = 0; state.y++} renderAll();
+    });
+    $('apto-q').addEventListener('input', function(){
+      this.value = this.value.replace(/\D/g, '');
+      state.apto = this.value; saveLocal(); renderApto();
+    });
+    $('m-apto').addEventListener('input', function(){this.value = this.value.replace(/\D/g, ''); updateBookNote()});
+    $('m-cancel-apto').addEventListener('input', function(){this.value = this.value.replace(/\D/g, '')});
+    $('m-close').addEventListener('click', closeModal);
+    $('m-ok').addEventListener('click', confirmar);
+    $('m-cancel').addEventListener('click', cancelar);
+    $('ov').addEventListener('click', function(ev){if(ev.target === this) closeModal()});
+    document.addEventListener('keydown', function(ev){if(ev.key === 'Escape' && !$('ov').hidden) closeModal()});
+  }
+
+  function start(d){
+    d = d || {};
+    if(d.space && espaco(d.space)) state.space = d.space;
+    if(typeof d.y === 'number' && typeof d.m === 'number'){state.y = d.y; state.m = d.m}
+    state.apto = d.apto || loadLocal();
+    $('apto-q').value = state.apto;
+    renderMonthSelect(); bind(); renderAll();
+    if(hot && hot.snapshot) hot.snapshot(function(){return {space: state.space, y: state.y, m: state.m, apto: state.apto}});
+    connect();
+  }
+  if(hot && hot.ready) hot.ready(start); else start({});
+})();
+</script>
+</body>
+</html>
